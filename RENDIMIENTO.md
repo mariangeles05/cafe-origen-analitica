@@ -7,7 +7,7 @@ This document describes how the functions of the analytics engine behave in time
 ## How it was measured
 
 - **Data:** 10,000 random sales from `generarVentas(10000)`.
-- **Time:** the median of 7 runs of each function, taken twice and averaged (`src/medirTodo.js`, Node.js 26).
+- **Time:** the median of 7 runs of each function, taken twice and averaged (`src/medirTodo.js`, Node).
 - **Operations:** exact counts from the instrumented versions (`totalVendidoConteo`, `ventaMayorConteo`, `totalPorCiudadConteo`, `primeraVenta`). For `clientesRecurrentes`, the number of comparisons is `n(n-1)/2`, which I proved with a manual trace.
 - **Notation:** `n` is the number of sales, `k` and `p` are the number of distinct cities or products, and `d` is the number of sales of one day. Space does not count the `ventas` array that each function receives.
 
@@ -47,6 +47,19 @@ The complexity of each function comes from reading its code. The measurements ar
 | `parMasCercano` | Two products closest to a budget without exceeding it. | O(m log m) | O(m) | Sorting a copy of the catalog dominates; the two-pointer pass is O(m). | 0.0036 ms |
 
 Helper functions (`normalizar`, `nombreCiudad`, `contarVisita`, `contarComparacion`) are O(1) in time and space. The instrumented versions (`...Conteo`) have the same complexity as the functions they copy. `generarVentas` is a testing tool, not part of the engine.
+
+## Operations by input size
+
+Exact counts from `node src/medir.js`. For `clientesRecurrentes` the count is `n(n-1)/2`, proved with the manual trace in the log.
+
+| n | `primeraVenta` O(1) | `totalVendido` O(n) | `ventaMayor` O(n) | `totalPorCiudad` O(n) | `clientesRecurrentes` O(n²) |
+|---|---|---|---|---|---|
+| 100 | 1 | 100 | 200 | 200 | 4,950 |
+| 1,000 | 1 | 1,000 | 2,000 | 2,000 | 499,500 |
+| 10,000 | 1 | 10,000 | 20,000 | 20,000 | 49,995,000 |
+| 100,000 | 1 | 100,000 | 200,000 | 200,000 | 4,999,950,000 |
+
+Each time `n` grows 10 times, the O(n) columns grow 10 times, `primeraVenta` stays at 1, and `clientesRecurrentes` grows about 100 times.
 
 ## What the measurements show
 
@@ -144,7 +157,7 @@ Both walks are independent, so the costs add up instead of multiplying.
 
 The cost of the change is memory: the dictionary holds one entry per distinct customer. That is a small price compared with the time saved, and the current version already needs O(n) space for its result list.
 
-**How it will be verified.** The new version must return the same customers as the current one on the 12-sale dataset and on generated data, and `src/tiempo.js` should show the time growing in proportion to `n` instead of quadratically.
+**How it will be verified.** The new version must return the same customers as the current one on the 12-sale dataset and on generated data, and `src/medirRecurrentes.js` should show the time growing in proportion to `n` instead of quadratically.
 
 
 ## Update v1.0
@@ -161,6 +174,21 @@ The same final report (all its sections) was built twice, measuring only the tim
 | 100,000 | 68,475.2 ms (about 68 s) | 86.0 ms | 797× |
 
 With 10 times more sales, v0.1 took about 59 times longer (a quadratic cost), while v1.0 took about 6 times longer (close to linear). The first cold run of `node src/reporte.js 100000` printed 234.6 ms; the 86 ms above is the median of warm runs.
+
+### Operations before and after
+
+Counted with `node src/compararOperaciones.js`. Unlike milliseconds, these counts do not depend on the machine.
+
+| Algorithm | n | v0.1 (ops) | v1.0 (ops) | Fewer operations |
+|-----------|---|-----------|-----------|------------------|
+| Recurring customers | 1,000 sales | 499,500 | 1,000 | 500× |
+| Recurring customers | 10,000 sales | 49,995,000 | 10,000 | 5,000× |
+| Gift card combo (no pair) | 1,000 products | 499,500 | 1,000 | 500× |
+| Gift card combo (no pair) | 10,000 products | 49,995,000 | 10,000 | 5,000× |
+| Best week, `k = 7` | 365 days | 2,513 | 365 | 7× |
+| Best week, `k = 7` | 36,500 days | 255,458 | 36,500 | 7× |
+
+For the O(n²) algorithms the gap grows with `n`. For the best week the gap is about `k` (7), because the brute force was O(n × k) and the window is O(n).
 
 ### Complexity of the final report
 

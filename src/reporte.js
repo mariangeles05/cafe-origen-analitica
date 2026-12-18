@@ -67,8 +67,9 @@ const construirReporte = (ventas, motor = motorOptimizado) => {
   }
 
   titulo("UNIDADES POR PRODUCTO");
-  for (const [producto, unidades] of Object.entries(unidadesPorProducto(ventas))) {
-    linea(`${producto.padEnd(24)} ${unidades.toLocaleString("es-CO")}`);
+  const porUnidades = Object.entries(unidadesPorProducto(ventas)).sort((a, b) => b[1] - a[1]);
+  for (const [producto, unidades] of porUnidades) {
+  linea(`${producto.padEnd(24)} ${unidades.toLocaleString("es-CO")}`);
   }
 
   titulo("TOP 3 PRODUCTOS POR VALOR");
@@ -76,11 +77,17 @@ const construirReporte = (ventas, motor = motorOptimizado) => {
     linea(`${producto.padEnd(24)} ${pesos(valor)}`);
   }
 
-  const fechaDia = "2026-09-02";
-  const delDia = ventasDelDia(ventas, fechaDia);
-  titulo(`RESUMEN DEL DÍA ${fechaDia}`);
-  linea(`Ventas: ${delDia.length.toLocaleString("es-CO")}`);
-  linea(`Total vendido: ${pesos(totalVendido(delDia))}`);
+    for (const fechaDia of ["2026-09-02", "2026-09-07"]) {
+    const delDia = ventasDelDia(ventas, fechaDia);
+    titulo(`RESUMEN DEL DÍA ${fechaDia}`);
+    linea(`Ventas: ${delDia.length.toLocaleString("es-CO")}`);
+    linea(`Total vendido: ${pesos(totalVendido(delDia))}`);
+    linea(`Unidades vendidas: ${unidadesVendidas(delDia).toLocaleString("es-CO")}`);
+    linea(`Ticket promedio: ${pesos(ticketPromedio(delDia))}`);
+    if (delDia.length === 0) {
+      linea("Sin ventas registradas este día.");
+    }
+  }
 
   titulo("CLIENTES RECURRENTES");
   const recurrentes = motor.clientesRecurrentes(ventas);

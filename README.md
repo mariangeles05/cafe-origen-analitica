@@ -18,16 +18,32 @@ cd cafe-origen-analitica
 node src/reporte.js
 ```
 
-That prints the full report. To look at a different day, change the dates in the last two lines of `src/reporte.js`, for example `resumenDelDia("2026-09-04")`. Dates use the format `YYYY-MM-DD`.
-
-Other scripts:
-That runs the report with the real sales data (12 sales). To run it with generated sales, pass the number you want:
+That prints the full report with the real sales data (12 sales). To run it with generated sales, pass the number you want:
 
 ```bash
 node src/reporte.js 100000
 ```
 
 With 100,000 sales the report finishes in well under a second.
+
+Other checks:
+
+```bash
+node src/casosBorde.js
+node src/medir.js
+node src/compararOperaciones.js
+node src/medirReporte.js
+```
+
+## Versions
+
+| Tag | Day | What it contains |
+|-----|-----|------------------|
+| `v0.1` | 1 | Console report: indicators, totals per city, product ranking, edge cases. |
+| `v0.2` | 2 | Operation counts and `RENDIMIENTO.md` with Big O for each function. |
+| `v1.0` | 3 | Optimized algorithms and the v0.1 vs v1.0 comparison. |
+
+To see an older version: `git checkout v0.1`.
 
 ## What questions it answers
 
@@ -61,7 +77,8 @@ With 100,000 sales the report finishes in well under a second.
 - `src/ventasDiarias.js`: daily sales totals for September.
 - `src/ventanas.js`: best week (brute force and sliding window) and closest pair under a budget (two pointers).
 - `src/verificarVentanas.js`: checks both best-week versions and compares their times.
-
+- `src/casosBorde.js`: runs every empty, repeated and extreme case from the log.
+- `src/compararOperaciones.js`: counts operations of v0.1 vs v1.0 at several sizes.
 
 ## Performance
     
