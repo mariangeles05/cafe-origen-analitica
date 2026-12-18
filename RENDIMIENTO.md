@@ -7,7 +7,7 @@ This document describes how the functions of the analytics engine behave in time
 ## How it was measured
 
 - **Data:** 10,000 random sales from `generarVentas(10000)`.
-- **Time:** the median of 7 runs of each function, taken twice and averaged (`src/medirTodo.js`, Node).
+- **Time:** the median of 7 runs of each function, taken twice and averaged (Node.js).
 - **Operations:** exact counts from the instrumented versions (`totalVendidoConteo`, `ventaMayorConteo`, `totalPorCiudadConteo`, `primeraVenta`). For `clientesRecurrentes`, the number of comparisons is `n(n-1)/2`, which I proved with a manual trace.
 - **Notation:** `n` is the number of sales, `k` and `p` are the number of distinct cities or products, and `d` is the number of sales of one day. Space does not count the `ventas` array that each function receives.
 

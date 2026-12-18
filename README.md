@@ -10,7 +10,7 @@ Node.js 18 or newer. There is nothing to install: the project has no dependencie
 
 ## How to run it
 
-You need [Node.js](https://nodejs.org) installed. Open a terminal in the project folder and run:
+You need [Node.js](https://nodejs.org) installed. Open a terminal and run:
 
 ```bash
 git clone https://github.com/mariangeles05/cafe-origen-analitica.git
